@@ -8,14 +8,9 @@ import (
 	"github.com/google/go-github/v88/github"
 )
 
-var excludeLogins = []string{
-	dependabotLogin,
-	"Hengjie",
-}
-
 // ResolveReviewers returns the pool of GitHub usernames to pick from for a given repo.
 // Priority: explicit reviewer list in override > team override > global default team members.
-func ResolveReviewers(override *RepoOverride, members []*github.User) ([]string, error) {
+func ResolveReviewers(override *RepoOverride, members []*github.User, excludeReviewers []string) ([]string, error) {
 	if override != nil && len(override.Reviewers) > 0 {
 		return override.Reviewers, nil
 	}
@@ -24,7 +19,7 @@ func ResolveReviewers(override *RepoOverride, members []*github.User) ([]string,
 	logins := make([]string, 0, len(members))
 	for _, u := range members {
 		if u.Login != nil {
-			if slices.Contains(excludeLogins, *u.Login) {
+			if slices.Contains(excludeReviewers, *u.Login) {
 				continue
 			}
 			logins = append(logins, *u.Login)

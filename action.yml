@@ -20,6 +20,9 @@ inputs:
   exclude-label:
     description: PRs carrying this label are skipped
     default: skip-dependassign
+  exclude-reviewers:
+    description: Comma-separated list of GitHub usernames to exclude from review assignment
+    default: ""
 
 runs:
   using: composite
@@ -40,5 +43,6 @@ runs:
         GITHUB_APP_PRIVATE_KEY: ${{ inputs.app-private-key }}
         GITHUB_TEAM_SLUG: ${{ inputs.team-slug }}
         EXCLUDE_LABEL: ${{ inputs.exclude-label }}
+        EXCLUDE_REVIEWERS: ${{ inputs.exclude-reviewers }}
         # GITHUB_REPOSITORY is automatically set by Actions to "owner/repo"
       run: go run .

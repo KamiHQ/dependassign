@@ -33,6 +33,7 @@ jobs:
           # Optional action inputs — defaults shown:
           # team-slug: developers     # global default reviewer team
           # exclude-label: skip-dependassign
+          # exclude-reviewers: lily,elliot
           #
           # To override reviewers for THIS repo specifically, add
           # .github/dependassign.yml to this repo (not this workflow file):

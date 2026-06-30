@@ -254,7 +254,7 @@ func TestResolveReviewers(t *testing.T) {
 
 	t.Run("uses explicit reviewers when set", func(t *testing.T) {
 		override := &RepoOverride{Reviewers: []string{"alice", "bob"}}
-		pool, err := ResolveReviewers(override, makeUsers("carol"))
+		pool, err := ResolveReviewers(override, makeUsers("carol"), []string{})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -264,7 +264,7 @@ func TestResolveReviewers(t *testing.T) {
 	})
 
 	t.Run("uses default members when override is nil", func(t *testing.T) {
-		pool, err := ResolveReviewers(nil, makeUsers("alice", "bob"))
+		pool, err := ResolveReviewers(nil, makeUsers("alice", "bob"), []string{})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -274,7 +274,7 @@ func TestResolveReviewers(t *testing.T) {
 	})
 
 	t.Run("returns error when pool is empty", func(t *testing.T) {
-		_, err := ResolveReviewers(nil, nil)
+		_, err := ResolveReviewers(nil, nil, []string{})
 		if err == nil {
 			t.Fatal("expected error for empty pool")
 		}
@@ -284,12 +284,33 @@ func TestResolveReviewers(t *testing.T) {
 		// When override.Team is set and reviewers is empty, the caller is expected to
 		// have already substituted the correct team members into defaultMembers.
 		override := &RepoOverride{Team: "team-frontend"}
-		pool, err := ResolveReviewers(override, makeUsers("dave", "eve"))
+		pool, err := ResolveReviewers(override, makeUsers("dave", "eve"), nil)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
 		if len(pool) != 2 {
 			t.Errorf("expected 2 members, got %d: %v", len(pool), pool)
+		}
+	})
+	t.Run("excludes specified reviewers from pool", func(t *testing.T) {
+		pool, err := ResolveReviewers(nil, makeUsers("alice", "bob", "carol"), []string{"bob"})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		for _, u := range pool {
+			if u == "bob" {
+				t.Errorf("excluded user bob should not be in pool: %v", pool)
+			}
+		}
+		if len(pool) != 2 {
+			t.Errorf("expected 2 members after exclusion, got %d: %v", len(pool), pool)
+		}
+	})
+
+	t.Run("returns error when all members are excluded", func(t *testing.T) {
+		_, err := ResolveReviewers(nil, makeUsers("alice"), []string{"alice"})
+		if err == nil {
+			t.Fatal("expected error when entire pool is excluded")
 		}
 	})
 }
@@ -324,7 +345,7 @@ func clearEnv(t *testing.T) {
 	t.Helper()
 	for _, key := range []string{
 		"GITHUB_APP_ID", "GITHUB_APP_INSTALLATION_ID", "GITHUB_APP_PRIVATE_KEY",
-		"GITHUB_REPOSITORY", "GITHUB_ORG", "GITHUB_TEAM_SLUG", "EXCLUDE_LABEL",
+		"GITHUB_REPOSITORY", "GITHUB_ORG", "GITHUB_TEAM_SLUG", "EXCLUDE_LABEL", "EXCLUDE_REVIEWERS",
 	} {
 		t.Setenv(key, "") // t.Setenv restores originals on cleanup
 	}

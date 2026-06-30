@@ -77,7 +77,7 @@ func processRepo(ctx context.Context, client *github.Client, cfg *Config, repo s
 	}
 
 	// 3. Build the reviewer pool.
-	pool, err := ResolveReviewers(override, teamMembers)
+	pool, err := ResolveReviewers(override, teamMembers, cfg.ExcludeReviewers)
 	if err != nil {
 		return 0, fmt.Errorf("resolving reviewer pool: %w", err)
 	}

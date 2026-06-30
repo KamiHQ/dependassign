@@ -12,13 +12,14 @@ import (
 
 // Config holds all runtime configuration loaded from environment variables.
 type Config struct {
-	AppID          int64
-	InstallationID int64
-	PrivateKey     []byte // decoded PEM bytes
-	Org            string
-	Repo           string
-	TeamSlug       string
-	ExcludeLabel   string
+	AppID            int64
+	InstallationID   int64
+	PrivateKey       []byte // decoded PEM bytes
+	Org              string
+	Repo             string
+	TeamSlug         string
+	ExcludeLabel     string
+	ExcludeReviewers []string
 }
 
 // LoadConfig reads configuration from environment variables and validates required fields.
@@ -76,14 +77,20 @@ func LoadConfig() (*Config, error) {
 		excludeLabel = "skip-dependassign"
 	}
 
+	var excludeReviewers []string
+	if raw := os.Getenv("EXCLUDE_REVIEWERS"); raw != "" {
+		excludeReviewers = strings.Split(raw, ",")
+	}
+
 	return &Config{
-		AppID:          appID,
-		InstallationID: installID,
-		PrivateKey:     privateKey,
-		Org:            org,
-		Repo:           repo,
-		TeamSlug:       teamSlug,
-		ExcludeLabel:   excludeLabel,
+		AppID:            appID,
+		InstallationID:   installID,
+		PrivateKey:       privateKey,
+		Org:              org,
+		Repo:             repo,
+		TeamSlug:         teamSlug,
+		ExcludeLabel:     excludeLabel,
+		ExcludeReviewers: excludeReviewers,
 	}, nil
 }
 
