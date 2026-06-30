@@ -19,7 +19,7 @@ Runs are idempotent — PRs that already have a reviewer are left untouched. If 
 
 ### 1. GitHub App
 
-Create a GitHub App in the KamiHQ org (Settings → Developer settings → GitHub Apps → New GitHub App):
+Create a GitHub App in your GitHub organization (Settings → Developer settings → GitHub Apps → New GitHub App):
 
 | Setting                                | Value        |
 | -------------------------------------- | ------------ |
@@ -36,7 +36,7 @@ After creating the app:
 
 ### 2. Org-level secrets
 
-Add three secrets at **Settings → Secrets and variables → Actions** for the KamiHQ org, accessible to all repos that will call this action:
+Add three secrets at **Settings → Secrets and variables → Actions** for your organization, accessible to all repos that will call this action:
 
 | Secret                             | Value                                             |
 | ---------------------------------- | ------------------------------------------------- |
@@ -46,7 +46,7 @@ Add three secrets at **Settings → Secrets and variables → Actions** for the 
 
 ### 3. Action repo access
 
-In this repo: **Settings → Actions → General → Access** — set to **"Accessible from repositories in the KamiHQ organization"**.
+In this repo: **Settings → Actions → General → Access** — set to **"Accessible from repositories in your organization"**.
 
 ### 4. Caller workflow
 

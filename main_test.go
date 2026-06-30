@@ -90,15 +90,15 @@ func TestLoadConfig_Defaults(t *testing.T) {
 	t.Setenv("GITHUB_APP_ID", "1")
 	t.Setenv("GITHUB_APP_INSTALLATION_ID", "2")
 	t.Setenv("GITHUB_APP_PRIVATE_KEY", base64.StdEncoding.EncodeToString([]byte("pem")))
-	t.Setenv("GITHUB_REPOSITORY", "KamiHQ/my-repo")
+	t.Setenv("GITHUB_REPOSITORY", "example-org/my-repo")
 
 	cfg, err := LoadConfig()
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	// Org is derived from GITHUB_REPOSITORY when GITHUB_ORG is not set.
-	if cfg.Org != "KamiHQ" {
-		t.Errorf("expected org KamiHQ (from GITHUB_REPOSITORY), got %q", cfg.Org)
+	if cfg.Org != "example-org" {
+		t.Errorf("expected org example-org (from GITHUB_REPOSITORY), got %q", cfg.Org)
 	}
 	if cfg.Repo != "my-repo" {
 		t.Errorf("expected repo my-repo, got %q", cfg.Repo)
@@ -116,7 +116,7 @@ func TestLoadConfig_OrgOverride(t *testing.T) {
 	t.Setenv("GITHUB_APP_ID", "1")
 	t.Setenv("GITHUB_APP_INSTALLATION_ID", "2")
 	t.Setenv("GITHUB_APP_PRIVATE_KEY", base64.StdEncoding.EncodeToString([]byte("pem")))
-	t.Setenv("GITHUB_REPOSITORY", "KamiHQ/my-repo")
+	t.Setenv("GITHUB_REPOSITORY", "example-org/my-repo")
 	t.Setenv("GITHUB_ORG", "OtherOrg")
 
 	cfg, err := LoadConfig()
