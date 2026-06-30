@@ -11,7 +11,7 @@ import (
 
 func main() {
 	if err := run(); err != nil {
-		log.Printf("ERROR: %v", err)
+		fmt.Printf("::error::%v\n", err)
 		os.Exit(1)
 	}
 }
@@ -43,7 +43,7 @@ func loadMembers(ctx context.Context, client *github.Client, cfg *Config, overri
 	if override != nil && override.Team != "" {
 		members, err = FetchTeamMembers(ctx, client, cfg.Org, override.Team)
 		if err != nil {
-			log.Printf("WARN repo=%s: could not fetch override team %q, falling back to default: %v", cfg.Repo, override.Team, err)
+			fmt.Printf("::warning::repo=%s: could not fetch override team %q, falling back to default: %v\n", cfg.Repo, override.Team, err)
 		} else {
 			log.Printf("Loaded %d members from %s/%s", len(members), cfg.Org, override.Team)
 			return members, nil
@@ -63,13 +63,13 @@ func processRepo(ctx context.Context, client *github.Client, cfg *Config, repo s
 	// 1. Check for a per-repo override config.
 	override, err := FetchRepoOverride(ctx, client, cfg.Org, repo)
 	if err != nil {
-		log.Printf("WARN repo=%s: could not read override config, using default: %v", repo, err)
+		fmt.Printf("::warning::repo=%s: could not read override config, using default: %v\n", repo, err)
 		override = nil
 	}
 
 	// 2. Determine which team to use for member lookup if a team override is specified.
 	var teamMembers []*github.User
-	if override != nil && len(override.Reviewers) == 0 {
+	if override == nil || len(override.Reviewers) == 0 {
 		teamMembers, err = loadMembers(ctx, client, cfg, override)
 		if err != nil {
 			return 0, fmt.Errorf("loading team members: %w", err)
@@ -97,11 +97,11 @@ func processRepo(ctx context.Context, client *github.Client, cfg *Config, repo s
 	for _, pr := range prs {
 		reviewer, err := PickRandom(pool)
 		if err != nil {
-			log.Printf("WARN repo=%s pr=%d: %v", repo, *pr.Number, err)
+			fmt.Printf("::warning::repo=%s pr=%d: %v\n", repo, *pr.Number, err)
 			continue
 		}
 		if err := RequestReview(ctx, client, cfg.Org, repo, *pr.Number, reviewer); err != nil {
-			log.Printf("WARN repo=%s pr=%d: %v", repo, *pr.Number, err)
+			fmt.Printf("::warning::repo=%s pr=%d: %v\n", repo, *pr.Number, err)
 			continue
 		}
 		log.Printf("repo=%s pr=%d: requested review from %s (title: %q)", repo, *pr.Number, reviewer, *pr.Title)
