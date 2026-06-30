@@ -8,10 +8,6 @@
 #   DEPENDASSIGN_APP_PRIVATE_KEY    — base64-encoded RSA private key
 #     Encode with: base64 -w 0 your-app.private-key.pem
 #
-# Per-repo override (optional): add .github/dependassign.yml to this repo:
-#   team: "team-frontend"        # use a different reviewer team, OR
-#   reviewers: [alice, bob]      # use an explicit list of GitHub usernames
-#
 # To skip a specific PR, add the label: skip-dependassign
 # -----------------------------------------------------------------------
 name: Dependabot PR Auto-Assign
@@ -34,6 +30,11 @@ jobs:
           app-id: ${{ secrets.DEPENDASSIGN_APP_ID }}
           app-installation-id: ${{ secrets.DEPENDASSIGN_APP_INSTALLATION_ID }}
           app-private-key: ${{ secrets.DEPENDASSIGN_APP_PRIVATE_KEY }}
-          # Optional — defaults shown:
-          # team-slug: developers
+          # Optional action inputs — defaults shown:
+          # team-slug: developers     # global default reviewer team
           # exclude-label: skip-dependassign
+          #
+          # To override reviewers for THIS repo specifically, add
+          # .github/dependassign.yml to this repo (not this workflow file):
+          #   team: "team-frontend"       # swap the team, OR
+          #   reviewers: [alice, bob]     # use an explicit list
