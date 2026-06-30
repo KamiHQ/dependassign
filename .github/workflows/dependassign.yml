@@ -1,0 +1,39 @@
+# -----------------------------------------------------------------------
+# CALLER TEMPLATE — copy this file into .github/workflows/ of each repo
+# that should have Dependabot PRs automatically assigned for review.
+#
+# Secrets required (set at org or repo level):
+#   DEPENDASSIGN_APP_ID             — GitHub App numeric ID
+#   DEPENDASSIGN_APP_INSTALLATION_ID — installation ID for your org
+#   DEPENDASSIGN_APP_PRIVATE_KEY    — base64-encoded RSA private key
+#     Encode with: base64 -w 0 your-app.private-key.pem
+#
+# Per-repo override (optional): add .github/dependassign.yml to this repo:
+#   team: "team-frontend"        # use a different reviewer team, OR
+#   reviewers: [alice, bob]      # use an explicit list of GitHub usernames
+#
+# To skip a specific PR, add the label: skip-dependassign
+# -----------------------------------------------------------------------
+name: Dependabot PR Auto-Assign
+
+on:
+  schedule:
+    # Weekdays at 2pm UTC (adjust to your team's timezone)
+    - cron: "0 14 * * 1-5"
+  workflow_dispatch: {}
+
+jobs:
+  assign:
+    name: Assign Dependabot PRs
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: KamiHQ/dependassign@main
+        with:
+          app-id: ${{ secrets.DEPENDASSIGN_APP_ID }}
+          app-installation-id: ${{ secrets.DEPENDASSIGN_APP_INSTALLATION_ID }}
+          app-private-key: ${{ secrets.DEPENDASSIGN_APP_PRIVATE_KEY }}
+          # Optional — defaults shown:
+          # team-slug: developers
+          # exclude-label: skip-dependassign

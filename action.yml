@@ -1,0 +1,44 @@
+name: Dependabot PR Auto-Assign
+description: >
+  Requests a review from a random team member on open, unreviewed Dependabot PRs
+  in the calling repository. Supports per-repo reviewer overrides via
+  .github/dependassign.yml (team: or reviewers: list).
+
+inputs:
+  app-id:
+    description: GitHub App numeric ID
+    required: true
+  app-installation-id:
+    description: GitHub App installation ID for the org
+    required: true
+  app-private-key:
+    description: Base64-encoded RSA private key for the GitHub App
+    required: true
+  team-slug:
+    description: Slug of the GitHub team whose members are eligible reviewers
+    default: developers
+  exclude-label:
+    description: PRs carrying this label are skipped
+    default: skip-dependassign
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Go
+      uses: actions/setup-go@v5
+      with:
+        go-version-file: ${{ github.action_path }}/go.mod
+        cache: true
+        cache-dependency-path: ${{ github.action_path }}/go.sum
+
+    - name: Assign reviewers
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      env:
+        GITHUB_APP_ID: ${{ inputs.app-id }}
+        GITHUB_APP_INSTALLATION_ID: ${{ inputs.app-installation-id }}
+        GITHUB_APP_PRIVATE_KEY: ${{ inputs.app-private-key }}
+        GITHUB_TEAM_SLUG: ${{ inputs.team-slug }}
+        EXCLUDE_LABEL: ${{ inputs.exclude-label }}
+        # GITHUB_REPOSITORY is automatically set by Actions to "owner/repo"
+      run: go run .
