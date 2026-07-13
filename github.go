@@ -41,27 +41,28 @@ func FetchTeamMembers(ctx context.Context, client *github.Client, org, teamSlug 
 	return allMembers, nil
 }
 
-// FetchRepoOverride fetches and parses .github/dependassign.yml from the given repo.
+// FetchRepoOverride fetches and parses .github/dependassign.yml (or .yaml) from the given repo.
 // Returns nil, nil if the file does not exist or contains no usable configuration.
 func FetchRepoOverride(ctx context.Context, client *github.Client, owner, repo string) (*RepoOverride, error) {
-	fileContent, _, resp, err := client.Repositories.GetContents(
-		ctx, owner, repo, ".github/dependassign.yml", nil,
-	)
-	if err != nil {
-		if resp != nil && resp.StatusCode == http.StatusNotFound {
-			return nil, nil
+	for _, path := range []string{".github/dependassign.yml", ".github/dependassign.yaml"} {
+		fileContent, _, resp, err := client.Repositories.GetContents(ctx, owner, repo, path, nil)
+		if err != nil {
+			if resp != nil && resp.StatusCode == http.StatusNotFound {
+				continue
+			}
+			return nil, fmt.Errorf("fetching %s from %s/%s: %w", path, owner, repo, err)
 		}
-		return nil, fmt.Errorf("fetching .github/dependassign.yml from %s/%s: %w", owner, repo, err)
+		if fileContent == nil || fileContent.Content == nil {
+			continue
+		}
+		// GetContent handles the base64-with-embedded-newlines encoding the API returns.
+		rawStr, err := fileContent.GetContent()
+		if err != nil {
+			return nil, fmt.Errorf("decoding %s content from %s/%s: %w", path, owner, repo, err)
+		}
+		return ParseOverrideYAML([]byte(rawStr))
 	}
-	if fileContent == nil || fileContent.Content == nil {
-		return nil, nil
-	}
-	// GetContent handles the base64-with-embedded-newlines encoding the API returns.
-	rawStr, err := fileContent.GetContent()
-	if err != nil {
-		return nil, fmt.Errorf("decoding .github/dependassign.yml content from %s/%s: %w", owner, repo, err)
-	}
-	return ParseOverrideYAML([]byte(rawStr))
+	return nil, nil
 }
 
 // FetchOpenDependabotPRs returns open PRs authored by dependabot[bot] that have no

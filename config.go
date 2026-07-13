@@ -94,7 +94,7 @@ func LoadConfig() (*Config, error) {
 	}, nil
 }
 
-// RepoOverride is the schema for .github/dependassign.yml in a target repo.
+// RepoOverride is the schema for .github/dependassign.yml or .github/dependassign.yaml in a target repo.
 // Exactly one of Team or Reviewers should be set; if both are set, Reviewers takes precedence.
 // If neither is set the global default team is used.
 type RepoOverride struct {
@@ -102,7 +102,7 @@ type RepoOverride struct {
 	Reviewers []string `yaml:"reviewers"`
 }
 
-// ParseOverrideYAML parses the contents of a .github/dependassign.yml file.
+// ParseOverrideYAML parses the contents of a .github/dependassign.yml or .github/dependassign.yaml file.
 // Returns nil (no error) when the file is empty or contains no usable configuration,
 // signalling that the global default should be used.
 func ParseOverrideYAML(data []byte) (*RepoOverride, error) {
@@ -111,7 +111,7 @@ func ParseOverrideYAML(data []byte) (*RepoOverride, error) {
 	}
 	var override RepoOverride
 	if err := yaml.Unmarshal(data, &override); err != nil {
-		return nil, fmt.Errorf("invalid dependassign.yml: %w", err)
+		return nil, fmt.Errorf("invalid dependassign config: %w", err)
 	}
 	// Treat an override with no usable fields the same as an absent file.
 	if override.Team == "" && len(override.Reviewers) == 0 {
