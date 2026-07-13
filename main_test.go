@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/base64"
+	"slices"
 	"testing"
 
 	"github.com/google/go-github/v88/github"
@@ -228,13 +229,7 @@ func TestPickRandom(t *testing.T) {
 			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
-			found := false
-			for _, p := range pool {
-				if p == got {
-					found = true
-					break
-				}
-			}
+			found := slices.Contains(pool, got)
 			if !found {
 				t.Errorf("picked %q which is not in pool %v", got, pool)
 			}
@@ -246,7 +241,6 @@ func TestResolveReviewers(t *testing.T) {
 	makeUsers := func(logins ...string) []*github.User {
 		users := make([]*github.User, len(logins))
 		for i, l := range logins {
-			l := l
 			users[i] = &github.User{Login: &l}
 		}
 		return users
