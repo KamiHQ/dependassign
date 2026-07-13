@@ -44,11 +44,7 @@ Add three secrets at **Settings → Secrets and variables → Actions** for your
 | `DEPENDASSIGN_APP_INSTALLATION_ID` | Numeric installation ID                           |
 | `DEPENDASSIGN_APP_PRIVATE_KEY`     | Base64-encoded private key: `base64 -w 0 app.pem` |
 
-### 3. Action repo access
-
-In this repo: **Settings → Actions → General → Access** — set to **"Accessible from repositories in your organization"**.
-
-### 4. Caller workflow
+### 3. Caller workflow
 
 Copy the following into `.github/workflows/dependassign.yml` in each repo you want to manage:
 
@@ -84,6 +80,7 @@ A ready-to-copy version is at [`.github/workflows/dependassign.yml`](.github/wor
 | `app-private-key`     | yes      | —                   | Base64-encoded RSA private key            |
 | `team-slug`           | no       | `developers`        | Team whose members are eligible reviewers |
 | `exclude-label`       | no       | `skip-dependassign` | PRs with this label are skipped           |
+| `exclude-reviewers`   | no       | -                   | Exclude specific reviewers by Github ID   |
 
 ## Per-repo override
 
