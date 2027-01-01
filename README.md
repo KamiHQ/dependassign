@@ -73,14 +73,14 @@ A ready-to-copy version is at [`.github/workflows/dependassign.yml`](.github/wor
 
 ## Action inputs
 
-| Input                 | Required | Default             | Description                               |
-| --------------------- | -------- | ------------------- | ----------------------------------------- |
-| `app-id`              | yes      | —                   | GitHub App numeric ID                     |
-| `app-installation-id` | yes      | —                   | GitHub App installation ID for the org    |
-| `app-private-key`     | yes      | —                   | Base64-encoded RSA private key            |
-| `team-slug`           | no       | `developers`        | Team whose members are eligible reviewers |
-| `exclude-label`       | no       | `skip-dependassign` | PRs with this label are skipped           |
-| `exclude-reviewers`   | no       | -                   | Exclude specific reviewers by Github ID   |
+| Input                 | Required | Default             | Description                                 |
+| --------------------- | -------- | ------------------- | ------------------------------------------- |
+| `app-id`              | yes      | —                   | GitHub App numeric ID                       |
+| `app-installation-id` | yes      | —                   | GitHub App installation ID for the org      |
+| `app-private-key`     | yes      | —                   | Base64-encoded RSA private key              |
+| `team-slug`           | no       | `developers`        | Team whose members are eligible reviewers   |
+| `exclude-label`       | no       | `skip-dependassign` | PRs with this label are skipped             |
+| `exclude-reviewers`   | no       | -                   | Comma-separated GitHub usernames to exclude |
 
 ## Per-repo override
 
