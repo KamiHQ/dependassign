@@ -79,7 +79,11 @@ func LoadConfig() (*Config, error) {
 
 	var excludeReviewers []string
 	if raw := os.Getenv("EXCLUDE_REVIEWERS"); raw != "" {
-		excludeReviewers = strings.Split(raw, ",")
+		for _, part := range strings.Split(raw, ",") {
+			if login := strings.TrimSpace(part); login != "" {
+				excludeReviewers = append(excludeReviewers, login)
+			}
+		}
 	}
 
 	return &Config{

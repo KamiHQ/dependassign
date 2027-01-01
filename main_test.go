@@ -129,6 +129,59 @@ func TestLoadConfig_OrgOverride(t *testing.T) {
 	}
 }
 
+func TestLoadConfig_ExcludeReviewers(t *testing.T) {
+	tests := []struct {
+		name string
+		raw  string
+		want []string
+	}{
+		{
+			name: "single value",
+			raw:  "alice",
+			want: []string{"alice"},
+		},
+		{
+			name: "comma separated without spaces",
+			raw:  "lily,elliot",
+			want: []string{"lily", "elliot"},
+		},
+		{
+			name: "values are trimmed",
+			raw:  " lily , elliot ",
+			want: []string{"lily", "elliot"},
+		},
+		{
+			name: "empty entries are dropped",
+			raw:  "lily,,elliot,",
+			want: []string{"lily", "elliot"},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			clearEnv(t)
+			t.Setenv("GITHUB_APP_ID", "1")
+			t.Setenv("GITHUB_APP_INSTALLATION_ID", "2")
+			t.Setenv("GITHUB_APP_PRIVATE_KEY", base64.StdEncoding.EncodeToString([]byte("pem")))
+			t.Setenv("GITHUB_REPOSITORY", "example-org/my-repo")
+			t.Setenv("EXCLUDE_REVIEWERS", tc.raw)
+
+			cfg, err := LoadConfig()
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if len(cfg.ExcludeReviewers) != len(tc.want) {
+				t.Fatalf("ExcludeReviewers: want %v, got %v", tc.want, cfg.ExcludeReviewers)
+			}
+			for i, login := range tc.want {
+				if cfg.ExcludeReviewers[i] != login {
+					t.Errorf("ExcludeReviewers[%d]: want %q, got %q", i, login, cfg.ExcludeReviewers[i])
+				}
+			}
+		})
+	}
+}
+
 // --- config.go: ParseOverrideYAML ---
 
 func TestParseOverrideYAML(t *testing.T) {
